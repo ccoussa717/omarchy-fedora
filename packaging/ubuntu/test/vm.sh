@@ -107,6 +107,7 @@ expect "no Omarchy file fails to load" "" "quickshell log -p /usr/share/omarchy/
 expect "no migrations left, none from Arch" "" "omarchy-migrate --pending; ls ~/.local/state/omarchy/migrations | grep -vxF -f <(ls /usr/share/omarchy/migrations-ubuntu; cat ~/.migrations-before 2>/dev/null)"
 expect "up to date" "Omarchy is up to date" omarchy-update-available
 expect "pacman translator" "jq *" pacman -Q jq
+expect "Hermes is not hidden from the launcher" "0 btop" "echo \$(grep -ciE hermes /usr/share/omarchy/default/omarchy/launcher.hides) \$(grep -x btop /usr/share/omarchy/default/omarchy/launcher.hides)"
 expect "first login finished" "ok active" "for _ in {1..30}; do omarchy-done check first-run-user && break; sleep 1; done; omarchy-done check first-run-user && echo ok \$(systemctl --user is-active omarchy-sleep-lock)"
 if [[ $mode == fresh ]]; then
   expect "home folder left alone" "$(grep -v '^Downloads/$' "$run/home-before")" "$home | grep -v '^Downloads/\$'"

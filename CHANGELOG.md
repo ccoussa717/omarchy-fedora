@@ -3,6 +3,24 @@
 Omarchy for Ubuntu has its own version numbers. Each entry names the
 [Omarchy release](https://github.com/omacom/omarchy/releases) it is built on.
 
+## 0.3.0 (unreleased)
+
+Based on Omarchy 4.6.3.
+
+Omarchy 4.6.3 is a small patch release. Its
+[release notes](https://github.com/omacom/omarchy/releases/tag/v4.6.3) list Wi-Fi
+power saving on some Qualcomm and Intel Wi-Fi 7 cards, setting up Hermes from
+Omarchy's own package, and installing from the ISO. This port has none of those
+parts, and leaves Wi-Fi power saving to Ubuntu, so they change nothing here.
+
+The packages are the same as in 0.2.0. Updating does not download them again.
+
+### Fixed
+
+- Hermes Desktop, installed from its makers, shows up in the app launcher.
+  Omarchy hides that entry because it has a package of its own, which Ubuntu lacks.
+- The floating Hermes HUD in Hermes 1.x opens without a border or title bar.
+
 ## 0.2.0 (2026-12-23)
 
 Based on Omarchy 4.6.2.
