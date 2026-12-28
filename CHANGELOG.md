@@ -3,6 +3,16 @@
 Omarchy for Ubuntu has its own version numbers. Each entry names the
 [Omarchy release](https://github.com/omacom/omarchy/releases) it is built on.
 
+## 0.2.1 (unreleased)
+
+Based on Omarchy 4.6.2.
+
+### Fixed
+
+- Hyprland no longer warns at login that `hyprland-guiutils` is not installed. The
+  package is now included, so Hyprland's own dialogs work too, such as the one for an
+  app that stopped responding.
+
 ## 0.2.0 (2026-12-23)
 
 Based on Omarchy 4.6.2.
