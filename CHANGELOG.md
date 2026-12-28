@@ -13,13 +13,26 @@ power saving on some Qualcomm and Intel Wi-Fi 7 cards, setting up Hermes from
 Omarchy's own package, and installing from the ISO. This port has none of those
 parts, and leaves Wi-Fi power saving to Ubuntu, so they change nothing here.
 
-The packages are the same as in 0.2.0. Updating does not download them again.
+The packages are the same as in 0.2.1. Updating does not download them again.
 
 ### Fixed
 
 - Hermes Desktop, installed from its makers, shows up in the app launcher.
   Omarchy hides that entry because it has a package of its own, which Ubuntu lacks.
 - The floating Hermes HUD in Hermes 1.x opens without a border or title bar.
+- Hyprland no longer warns at login that it was started without `start-hyprland`. This
+  port starts it directly on purpose: after a crash you get the login screen back, not
+  Hyprland's safe mode, which has no Omarchy in it and unlocks only from a text console.
+
+## 0.2.1 (2026-12-28)
+
+Based on Omarchy 4.6.2.
+
+### Fixed
+
+- Hyprland no longer warns at login that `hyprland-guiutils` is not installed. The
+  package is now included, so Hyprland's own dialogs work too, such as the one for an
+  app that stopped responding.
 
 ## 0.2.0 (2026-12-23)
 

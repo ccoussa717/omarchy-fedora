@@ -4,7 +4,7 @@
 
 > **A true 1:1 open-source port of [Omarchy Quattro](https://github.com/omacom/omarchy) (`v4.6.3`) to Ubuntu 26.04 LTS — not a theme skin or partial clone.**
 
-This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`folio`, `hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **32 prebuilt `.deb` packages**.
+This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland `0.57.2` (Lua)**, **Aquamarine `0.16.0`**, **Quickshell `0.3.2`**, the **3D Theme Carousel** (all 24 themes with stills, intros, and live loops), top menu bar, dock, AI-native workflows, the full `omarchy` CLI (ported to `apt`/`dpkg`), and Omarchy's native companion apps (`folio`, `hype`, `monologue`, `disktree`, `omawrite`, `omaview`, `omacalc`, `omasnap`, and more) — directly to **Ubuntu 26.04 LTS** as **33 prebuilt `.deb` packages**.
 
 ---
 
@@ -23,7 +23,7 @@ This repository brings the real **Omarchy Quattro** desktop stack — **Hyprland
 ## Quick Install (Ubuntu 26.04 LTS, `amd64`)
 
 ### Option 1 — One-Line `curl` Installer (Fastest)
-Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 32 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/latest), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
+Clones this repository to `~/.local/share/omarchy-ubuntu`, automatically downloads the 33 prebuilt `.deb` packages from [GitHub Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/latest), installs everything cleanly, and registers **Omarchy** as a Wayland login session:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ccoussa717/omarchy-ubuntu/ubuntu/install/ubuntu/boot.sh | bash
@@ -40,7 +40,7 @@ cd omarchy-ubuntu
 The installer downloads the `.deb` bundle for its version from [Releases](https://github.com/ccoussa717/omarchy-ubuntu/releases/latest) and checks its SHA256 digest before unpacking it.
 
 ### Option 3 — Download & Verify the Prebuilt `.deb` Bundle Manually
-To inspect or mirror the 32 `.deb` packages before installing:
+To inspect or mirror the 33 `.deb` packages before installing:
 
 ```bash
 git clone --depth=1 --branch ubuntu https://github.com/ccoussa717/omarchy-ubuntu.git
@@ -55,7 +55,7 @@ tar -xzf "omarchy-ubuntu-debs-v$version-amd64.tar.gz" -C debs
 OMARCHY_DEB_DIR="$PWD/debs" ./install/ubuntu/install.sh
 ```
 
-### Option 4 — Build All 32 `.deb` Packages From Source (Reproducible Docker Pipeline)
+### Option 4 — Build All 33 `.deb` Packages From Source (Reproducible Docker Pipeline)
 Every package can be compiled from scratch inside an Ubuntu 26.04 Docker container:
 
 ```bash
@@ -118,9 +118,9 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 
 ---
 
-## What's Included (32 Prebuilt `.deb` Packages)
+## What's Included (33 Prebuilt `.deb` Packages)
 
-### Core Quattro Wayland & Shell Stack (15 `.deb`s)
+### Core Quattro Wayland & Shell Stack (16 `.deb`s)
 | Package | Version | Notes |
 | :--- | :--- | :--- |
 | `hyprland` | `0.57.2` | Built with Lua config engine + all upstream Omarchy patches |
@@ -128,6 +128,7 @@ Unlike a full-disk distro install, **Omarchy for Ubuntu** is designed to be safe
 | `quickshell` | `0.3.2.r7.g2b4501a` | Powers Omarchy's top bar, dock, menu, OSD, notifications & 3D Theme Carousel (Qt 6.10.2) |
 | `omarchy-hyprland-titlebars` | `0.7.4` | Native Omarchy Hyprland titlebar plugin |
 | `xdg-desktop-portal-hyprland` | `1.5.0` | Screenshare & portal backend matched to Hyprland `0.57.2` |
+| `hyprland-guiutils` | `0.2.2` | Hyprland's own dialogs, such as "app not responding" |
 | `hyprtoolkit`, `hyprpicker`, `hyprsunset`, `hyprutils`, `hyprgraphics`, `hyprlang`, `hyprcursor`, `hyprwire`, `hyprland-protocols`, `hyprwayland-scanner` | Quattro `v4.6.3` | Full matched Hyprland ecosystem libraries & tools |
 
 ### Native Companion Apps, Fonts & Themes (17 `.deb`s)
@@ -169,7 +170,7 @@ Remove the Omarchy Wayland session, fonts, and `/usr/share/omarchy` (leaves GNOM
 ./install/ubuntu/uninstall.sh
 ```
 
-To also uninstall all 32 Omarchy `.deb` packages:
+To also uninstall all 33 Omarchy `.deb` packages:
 ```bash
 ./install/ubuntu/uninstall.sh --purge-packages
 ```

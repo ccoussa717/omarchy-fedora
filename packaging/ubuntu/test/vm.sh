@@ -108,6 +108,9 @@ expect "no migrations left, none from Arch" "" "omarchy-migrate --pending; ls ~/
 expect "up to date" "Omarchy is up to date" omarchy-update-available
 expect "pacman translator" "jq *" pacman -Q jq
 expect "Hermes is not hidden from the launcher" "0 btop" "echo \$(grep -ciE hermes /usr/share/omarchy/default/omarchy/launcher.hides) \$(grep -x btop /usr/share/omarchy/default/omarchy/launcher.hides)"
+# Hyprland warns at login without it. Opening one needs a GPU, which this VM lacks.
+expect "Hyprland finds its dialogs" "hyprland-dialog, part of hyprland-guiutils*" "hyprland-dialog --help | head -1"
+expect "no warning about start-hyprland" true "hyprctl getoption misc:disable_watchdog_warning -j | jq -r '.bool // (.int == 1)'"
 expect "first login finished" "ok active" "for _ in {1..30}; do omarchy-done check first-run-user && break; sleep 1; done; omarchy-done check first-run-user && echo ok \$(systemctl --user is-active omarchy-sleep-lock)"
 if [[ $mode == fresh ]]; then
   expect "home folder left alone" "$(grep -v '^Downloads/$' "$run/home-before")" "$home | grep -v '^Downloads/\$'"
@@ -178,5 +181,14 @@ if [[ -n $session ]] && wait_for 20 vm "! kill -0 $session"; then say "ok: Log O
 # The console logs in again by itself.
 wait_for 90 omarchy "omarchy-plugin-list --json | jq -e length"
 expect "the theme survives a new login" gruvbox "$theme"
+# A crash while locked has to end the session, not leave a lock that only a text console opens.
+session=$(vm 'pgrep -o -x Hyprland')
+omarchy omarchy-system-lock || true; sleep 3
+vm "kill -SEGV $session"
+if wait_for 40 vm "! kill -0 $session" && wait_for 90 omarchy "omarchy-plugin-list --json | jq -e length"; then
+  expect "a crash while locked ends the session" "unlocked 0" "echo \$($locked) \$(pgrep -cf -- '--safe-[m]ode')"
+else
+  say "FAIL: no session after a crash"; failed=1
+fi
 (( failed )) && say "FAILED" || say "PASSED"
 exit $failed
