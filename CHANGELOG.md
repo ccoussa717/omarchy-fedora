@@ -3,7 +3,7 @@
 Omarchy for Ubuntu has its own version numbers. Each entry names the
 [Omarchy release](https://github.com/omacom/omarchy/releases) it is built on.
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-28)
 
 Based on Omarchy 4.6.2.
 
