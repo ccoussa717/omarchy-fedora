@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Shared by the build scripts, which run inside the builder container.
 set -euo pipefail
+# Packages must come out the same whoever builds them.
+umask 022
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT_DIR="${OUT_DIR:-/out}" CACHE_DIR="${CACHE_DIR:-/cache}" PATCH_DIR="${PATCH_DIR:-/patches}"
@@ -92,12 +94,18 @@ make_rpm() {
     if [[ $(head -c4 "$f" | tr -d '\0') == $'\x7fELF' ]]; then strip --strip-unneeded "$f"; fi
   done
 
+  # Folders shared with Fedora's packages have to match theirs exactly.
+  find "$work/stage" -type d -exec chmod 755 {} +
+  find "$work/stage" -type f -exec chmod go-w {} +
+
   top="$work/rpm" spec="$work/$name.spec"
   mkdir -p "$top"
   {
     echo "%global debug_package %{nil}"
     echo "%global __os_install_post %{nil}"
     echo "%global _build_id_links none"
+    # The headers in these packages would make every user install Fedora's -devel packages.
+    echo '%global __requires_exclude ^(pkgconfig\\(.*|cmake\\(.*|/usr/bin/pkg-config)$'
     echo "Name: $name"
     echo "Epoch: $epoch"
     echo "Version: $ver"
