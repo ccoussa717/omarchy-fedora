@@ -44,6 +44,8 @@ fi
 # session added.
 published() { systemctl --user show-environment 2>/dev/null | sed -nE 's/^([A-Za-z_][A-Za-z0-9_]*)=.*/\1/p' | LC_ALL=C sort; }
 before="$(published)"
+# Omarchy picks a power profile for the whole machine. Put the old one back at the end.
+profile_before="$(powerprofilesctl get 2>/dev/null || true)"
 
 # Start Hyprland with explicit Lua config so side-by-side sessions coexist cleanly.
 # Not through start-hyprland: after a crash that restarts it in safe mode, which ignores
@@ -67,4 +69,5 @@ if (( ${#added[@]} )); then
   dbus-update-activation-environment "${added[@]/%/=}" 2>/dev/null || true
   systemctl --user unset-environment "${added[@]}" 2>/dev/null || true
 fi
+[[ -z $profile_before ]] || powerprofilesctl set "$profile_before" 2>/dev/null || true
 exit "$status"

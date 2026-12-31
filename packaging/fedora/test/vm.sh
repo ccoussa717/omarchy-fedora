@@ -104,9 +104,11 @@ if [[ $mode == gnome ]]; then
   }
   if log_in omarchy Hyprland && wait_for 60 omarchy 'omarchy-plugin-list --json | jq -e length'; then say "ok: GDM starts Omarchy"; else say "FAIL: GDM does not start Omarchy"; failed=1; fi
   sleep 8; shot omarchy
+  expect "Omarchy picks its power profile" performance powerprofilesctl get
   omarchy omarchy-system logout || true
   if wait_for 30 vm "! pgrep -u omarchy -x Hyprland" && wait_for 30 vm "pgrep -f gdm-session-worker"; then say "ok: Log Out returns to GDM"; else say "FAIL: Log Out does not return to GDM"; failed=1; fi
   expect "nothing of Omarchy's stays in the user's environment" "" "systemctl --user show-environment | grep -E 'OMARCHY|HYPRLAND|qtengine|XKB_CONFIG'"
+  expect "the power profile is back" balanced powerprofilesctl get
   if log_in gnome gnome-shell; then say "ok: GNOME still starts"; else say "FAIL: GNOME does not start"; failed=1; fi
   sleep 8; shot gnome
   expect "GNOME runs without Omarchy's settings" "" "tr '\\0' '\\n' </proc/\$(pgrep -u omarchy -x gnome-shell | head -1)/environ | grep -E 'OMARCHY|HYPRLAND|qtengine|XKB_CONFIG'"
