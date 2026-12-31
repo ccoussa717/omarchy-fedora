@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# omarchy:summary=Install Fedora packages, including the few published outside its repositories
+# omarchy:args=[--unavailable] <packages...>
+# omarchy:hidden=true
+# omarchy:requires-sudo=true
+
+# Everything that installs packages on Fedora ends here. extras.tsv lists the
+# packages Omarchy has but Fedora's repositories do not, each pinned to a checksum.
+# --unavailable installs nothing and prints the names that cannot be installed.
+
+set -euo pipefail
+
+extras="${OMARCHY_PATH:-/usr/share/omarchy}/packaging/fedora/extras.tsv"
+only_check=0
+[[ ${1:-} != "--unavailable" ]] || { only_check=1; shift; }
+
+extra_field() { awk -F'\t' -v name="$1" -v field="$2" '$1 == name { print $field }' "$extras" 2>/dev/null; }
+
+wanted=() names=() from_extras=() missing=()
+for pkg in "$@"; do
+  rpm -q --whatprovides -- "$pkg" &>/dev/null || wanted+=("$pkg")
+done
+(( ${#wanted[@]} )) || exit 0
+
+# One question for all of them: each dnf start costs seconds. Provided names count too.
+available=$(dnf -q repoquery --qf '%{name}\n%{provides}\n' -- "${wanted[@]}" 2>/dev/null | awk '{ print $1 }' | sort -u) || true
+for pkg in "${wanted[@]}"; do
+  # A path, as in /usr/bin/ffmpeg, is for dnf to resolve.
+  if [[ $pkg == /* ]] || grep -qxF -- "$pkg" <<<"$available"; then
+    names+=("$pkg")
+  elif [[ $(uname -m) == "x86_64" && -n $(extra_field "$pkg" 2) ]]; then
+    from_extras+=("$pkg")
+  else
+    missing+=("$pkg")
+  fi
+done
+
+if (( only_check )); then
+  (( ${#missing[@]} == 0 )) || printf '%s\n' "${missing[@]}"
+  exit 0
+fi
+if (( ${#missing[@]} )); then
+  echo "error: not available for Fedora: ${missing[*]}" >&2
+  exit 1
+fi
+
+if (( ${#from_extras[@]} )); then
+  downloads=$(mktemp -d)
+  trap 'rm -rf "$downloads"' EXIT
+  chmod 755 "$downloads"
+  for pkg in "${from_extras[@]}"; do
+    echo "Downloading $pkg from $(extra_field "$pkg" 2)"
+    curl -fL --retry 3 -o "$downloads/$pkg.rpm" "$(extra_field "$pkg" 2)"
+    echo "$(extra_field "$pkg" 3)  $downloads/$pkg.rpm" | sha256sum --check --quiet
+    names+=("$downloads/$pkg.rpm")
+  done
+fi
+
+run=(dnf install -y --setopt=install_weak_deps=False "${names[@]}")
+if (( EUID == 0 )); then "${run[@]}"; else sudo "${run[@]}"; fi

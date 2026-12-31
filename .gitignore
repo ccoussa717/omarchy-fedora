@@ -5,9 +5,9 @@ __pycache__/
 
 .claude/
 
-# Omarchy Ubuntu build caches and artifacts (publish via GitHub Releases)
-packaging/ubuntu/cache/
-packaging/ubuntu/out/
-packaging/ubuntu/download/
-packaging/ubuntu/dist/
-packaging/ubuntu/extras/
+# Omarchy Fedora build caches and artifacts (publish via GitHub Releases)
+packaging/fedora/cache/
+packaging/fedora/out/
+packaging/fedora/download/
+packaging/fedora/dist/
+packaging/fedora/extras/

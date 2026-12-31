@@ -8,8 +8,8 @@
 # image (etc/initcpio/install/omarchy-splash), which no other rebuild watches.
 # Nothing to rebuild where the HOOKS baseline doesn't name omarchy-splash.
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v dpkg-query &>/dev/null; then
-  echo "Omarchy Ubuntu: skipping Arch-only boot/pacman operation (Ubuntu manages bootloaders and disk encryption is never enabled by default)."
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v rpm &>/dev/null; then
+  echo "Omarchy Fedora: skipping Arch-only boot/pacman operation (Fedora manages bootloaders and disk encryption is never enabled by default)."
   exit 0
 fi
 

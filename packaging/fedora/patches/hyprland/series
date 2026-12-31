@@ -1,0 +1,8 @@
+nvidia-egl-teardown.patch
+wl-output-global-grace.patch
+monitor-rule-vrr.patch
+held-pointer-without-keyboard-focus.patch
+hypr-monitor-added-zoom.patch
+hypr-startup-hold.patch
+hypr-startup-cursor.patch
+modeless-monitor-blur-refresh.patch

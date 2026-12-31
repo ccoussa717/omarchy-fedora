@@ -4,8 +4,8 @@
 
 if [[ -r /var/log/pacman.log ]]; then
   upgraded=$(grep upgraded /var/log/pacman.log | tail -1 | sed -E 's/\[([^]]+)\].*/\1/')
-elif [[ -r /var/log/dpkg.log ]]; then
-  upgraded=$(grep -E ' (upgrade|install) ' /var/log/dpkg.log | tail -1 | awk '{print $1 " " $2}')
+elif command -v rpm &>/dev/null; then
+  upgraded=$(date -d "@$(rpm -qa --qf '%{INSTALLTIME}\n' | sort -n | tail -1)" '+%Y-%m-%d %H:%M:%S')
 fi
 locale=$(omarchy-language locale)
 

@@ -1,0 +1,2 @@
+# Packages Omarchy offers that Fedora's repositories lack: name, URL, sha256.
+hey-cli	https://github.com/basecamp/hey-cli/releases/download/v1.15.0/hey-cli_1.15.0_linux_amd64.rpm	b4fb1adfaf359edd77037bcca59588cd72cef728d8e058d07fddb30d042db4d8

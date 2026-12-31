@@ -28,20 +28,20 @@ as_root() {
 
 echo "Configuring lock screen password authentication..."
 
-# Ubuntu and Mint name the shared rules differently. Theirs accept whatever the
+# Fedora names the shared rules differently. Its own accept whatever the
 # login screen does, so nobody can lock themselves out.
 account_rules=system-local-login
-debian=0
-if [[ -e /etc/debian_version ]]; then
-  debian=1
-  account_rules=common-account
+fedora=0
+if [[ -e /etc/fedora-release ]]; then
+  fedora=1
+  account_rules=password-auth
 fi
 
-if (( debian )); then
+if (( fedora )); then
   as_root tee /etc/pam.d/omarchy-lock-password >/dev/null <<'EOF'
 #%PAM-1.0
-auth       include                     common-auth
-account    include                     common-account
+auth       substack                    password-auth
+account    include                     password-auth
 EOF
 else
 as_root tee /etc/pam.d/omarchy-lock-password >/dev/null <<'EOF'

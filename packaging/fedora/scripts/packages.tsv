@@ -1,0 +1,37 @@
+# name	version	release	epoch	source commit (only when not built from a release)
+# Epoch 1: Fedora or a COPR may ship its own, and an update must not swap ours for it.
+aquamarine	0.16.0	1	1
+disktree	1.6.0	1	0
+hype	0.7.1	1	0
+hyprcursor	0.1.14	1	1
+hyprgraphics	0.8.0	1	1
+hyprland	0.57.2	1	1
+hyprland-guiutils	0.2.2	1	1
+hyprland-protocols	0.8.0	1	1
+hyprlang	0.6.8	1	1
+hyprpicker	0.4.8	1	1
+hyprsunset	0.4.0	1	1
+hyprtoolkit	0.8.0	1	1
+hyprutils	0.14.5	1	1
+hyprwayland-scanner	0.4.6	1	1
+hyprwire	0.3.1	1	1
+monologue	0.4.1	1	0
+omacalc	0.4.2	1	0
+omarchy-folio	0.8.7	1	0
+omarchy-hyprland-titlebars	0.7.4	1	0
+omarchy-local-ai	0.25.0	1	0
+omarchy-nerd-font	3.5.1	1	0
+omarchy-screensaver	1.3.1	1	0
+omarchy-themes-backgrounds	2026.12.21	1	0
+omarchy-themes-intros	2026.12.03	1	0
+omarchy-themes-loops	2026.11.30	1	0
+omasnap	1.27.0	1	0
+omaview	0.1.2	1	0
+omawrite	0.7.9	1	0
+owe	0.2.21	1	0
+qtengine	0.2.4	1	0
+quickshell	0.3.2.r7.g2b4501a	1	1	2b4501a282689792b62e94f3fb30d8f512324fe6
+starship	1.28.1	1	0
+ttfx	0.5.1	1	0
+uwsm	0.28.0	1	0
+xdg-desktop-portal-hyprland	1.5.0	1	1

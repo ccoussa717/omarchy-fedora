@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# omarchy:summary=Print installed Fedora packages, also by their Arch/Omarchy names
+# omarchy:hidden=true
+
+set -euo pipefail
+
+map_file="${OMARCHY_PATH:-/usr/share/omarchy}/packaging/fedora/pkg-map.tsv"
+[[ -r $map_file ]] || map_file=/dev/null
+
+# Capabilities such as libfoo.so()(64bit) are not package names.
+rpm -qa --qf '%{NAME}\n[%{PROVIDENAME}\n]' | awk -F'\t' '
+  NR == FNR { if ($0 !~ /[()\/ ]/ && !installed[$0]++) print; next }
+  /^#/ || $2 == "SKIP" || $2 == "" { next }
+  {
+    n = split($2, names, " ")
+    for (i = 1; i <= n; i++) if (!(names[i] in installed)) next
+    if (!installed[$1]++) print $1
+  }
+' - "$map_file"

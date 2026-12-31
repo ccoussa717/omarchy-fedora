@@ -3,10 +3,10 @@
 # omarchy:summary=Show a fuzzy-finder TUI for picking packages installed on the system to be removed.
 # omarchy:requires-sudo=true
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-mark &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v rpm &>/dev/null; then
   fzf_args=(
     --multi
-    --preview "dpkg -s {1}"
+    --preview "rpm -qi {1}"
     --preview-label="alt-p: toggle description, alt-j/k: scroll, tab: multi-select"
     --preview-label-pos="bottom"
     --preview-window "down:65%:wrap"
@@ -16,10 +16,10 @@ if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && co
     --color "pointer:red,marker:red"
   )
 
-  pkg_names=$(apt-mark showmanual | sort | fzf "${fzf_args[@]}")
+  pkg_names=$(dnf -q repoquery --userinstalled --qf '%{name}\n' | sort -u | fzf "${fzf_args[@]}")
 
   if [[ -n $pkg_names ]]; then
-    echo "$pkg_names" | tr "\n" " " | xargs sudo apt-get remove -y
+    echo "$pkg_names" | tr "\n" " " | xargs sudo dnf remove -y
     omarchy-show-done $?
   fi
   exit 0

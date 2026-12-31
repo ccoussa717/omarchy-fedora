@@ -1,0 +1,3 @@
+load_qtquick_611.patch
+quickshell-layershell-cursor.patch
+quickshell-async-powerprofiles.patch

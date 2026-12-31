@@ -1,0 +1,7 @@
+0001-drm-re-read-possible-CRTCs-when-rescanning-connectors.patch
+0004-drm-reconnect-an-output-whose-connector-gained-modes.patch
+aq-ctm-none-is-identity.patch
+aq-splash-adopt.patch
+aq-hdr-none-stays-none.patch
+drm-skip-modifiers-already-in-the-plane-format-list.patch
+aquamarine-0001-gbm-egl-fallback.patch

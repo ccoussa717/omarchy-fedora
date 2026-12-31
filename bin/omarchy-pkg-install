@@ -3,10 +3,10 @@
 # omarchy:summary=Show a fuzzy-finder TUI for picking new system packages to install.
 # omarchy:requires-sudo=true
 
-if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v apt-cache &>/dev/null; then
+if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && command -v rpm &>/dev/null; then
   fzf_args=(
     --multi
-    --preview "apt-cache show {1}"
+    --preview "dnf -q info {1}"
     --preview-label="alt-p: toggle description, alt-j/k: scroll, tab: multi-select"
     --preview-label-pos="bottom"
     --preview-window "down:65%:wrap"
@@ -16,11 +16,11 @@ if [[ $(command -v pacman) == @(|/usr/local/bin/pacman|/usr/bin/pacman) ]] && co
     --color "pointer:green,marker:green"
   )
 
-  pkg_names=$(apt-cache pkgnames | sort | fzf "${fzf_args[@]}")
+  pkg_names=$(dnf -q repoquery --qf '%{name}\n' | sort -u | fzf "${fzf_args[@]}")
 
   if [[ -n $pkg_names ]]; then
     source omarchy-sudo-keepalive
-    echo "$pkg_names" | tr "\n" " " | xargs sudo apt-get install -y
+    echo "$pkg_names" | tr "\n" " " | xargs sudo dnf install -y
     omarchy-show-done $?
   fi
   exit 0
