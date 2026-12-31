@@ -9,6 +9,8 @@ export XDG_SESSION_DESKTOP="Hyprland"
 export XDG_SESSION_TYPE="wayland"
 export QT_QPA_PLATFORM="wayland;xcb"
 export QT_QPA_PLATFORMTHEME="qtengine"
+# Omarchy defines its compose key option in /etc/xkb, which every desktop would read.
+export XKB_CONFIG_EXTRA_PATH="$OMARCHY_PATH/xkb"
 # Where seatd runs, a restart of it freezes the screen. Fedora never restarts logind.
 export LIBSEAT_BACKEND=logind
 

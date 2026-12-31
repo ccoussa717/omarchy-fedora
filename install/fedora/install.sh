@@ -73,19 +73,19 @@ FRESH_INSTALL=1
 
 echo "==> [1/5] Installing packages..."
 runtime=(
-  adwaita-cursor-theme adwaita-icon-theme alsa-utils bash-completion bat bluez brightnessctl btop
-  ddcutil eza fastfetch fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt6 fd-find ffmpegthumbnailer
+  adwaita-cursor-theme adwaita-icon-theme alsa-utils bash-completion bat bc bluez brightnessctl btop
+  dbus-tools dconf ddcutil eza fastfetch fcitx5 fcitx5-gtk3 fcitx5-gtk4 fcitx5-qt6 fd-find ffmpegthumbnailer
   fontawesome-fonts-all fontconfig foot fzf gawk git-core gnome-disk-utility gnome-keyring
   google-noto-color-emoji-fonts google-noto-sans-fonts grim gum gvfs-mtp gvfs-smb hicolor-icon-theme
   hostname ImageMagick inotify-tools inxi jetbrains-mono-fonts jq lazygit less libcanberra liberation-mono-fonts
   liberation-sans-fonts liberation-serif-fonts libnotify libsecret libxkbcommon-utils
-  mesa-dri-drivers mesa-vulkan-drivers neovim pamixer perl-interpreter pipewire pipewire-alsa
+  mesa-dri-drivers mesa-vulkan-drivers neovim pamixer perl-interpreter pipewire pipewire-alsa pipewire-utils
   plocate polkit procps-ng psmisc pulseaudio-utils python3 python3-dbus python3-gobject qrencode
   qt6-qt5compat qt6-qtdeclarative qt6-qtimageformats qt6-qtmultimedia qt6-qtquick3d
   qt6-qtquicktimeline qt6-qtshadertools qt6-qtsvg qt6-qtwayland ripgrep rsync slurp socat
   tesseract tesseract-langpack-eng tmux udisks2 unzip upower util-linux-script vim-enhanced
   wireplumber wl-clipboard wtype xdg-desktop-portal xdg-desktop-portal-gtk xdg-terminal-exec
-  xdg-user-dirs xdg-utils xrandr yt-dlp zbar zoxide
+  xdg-user-dirs xdg-utils xrandr yt-dlp zbar zip zoxide
 )
 # Where the machine already has one of two rivals, dnf must not be asked for the other:
 # RPM Fusion's ffmpeg, PulseAudio, and power-profiles-daemon instead of tuned.
@@ -110,6 +110,9 @@ done
 # Omarchy hides the launcher entry Hermes makes for itself, in favor of its own package's.
 # Fedora has no such package, so that entry is the only one.
 sudo sed -i -E '/^(hermes|com\.nousresearch\.hermes)$/d' /usr/share/omarchy/default/omarchy/launcher.hides
+# The compose key on Shift + Caps Lock, for Omarchy's session only: see omarchy-session.
+sudo rsync -a --chown=root:root --delete "$REPO_ROOT/etc/xkb/" /usr/share/omarchy/xkb/
+sudo install -m755 "$REPO_ROOT/install/fedora/compat/powerprofilesctl" /usr/share/omarchy/bin/powerprofilesctl
 # Without --delete: the omarchy-themes packages put their media here too.
 sudo rsync -a --chown=root:root "$REPO_ROOT/themes/" /usr/share/omarchy/themes/
 sudo chmod -R a+rX /usr/share/omarchy

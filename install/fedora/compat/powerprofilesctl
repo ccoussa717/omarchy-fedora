@@ -1,0 +1,25 @@
+#!/bin/bash
+# Omarchy Fedora: the parts of powerprofilesctl that Omarchy uses.
+#
+# Fedora manages power with tuned, which answers on power-profiles-daemon's bus
+# name but has no command for it. Installed in Omarchy's own bin folder, so only
+# Omarchy's session finds it.
+set -euo pipefail
+
+[[ ! -x /usr/bin/powerprofilesctl ]] || exec /usr/bin/powerprofilesctl "$@"
+
+bus=(--system org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles)
+active() { busctl get-property "${bus[@]}" ActiveProfile | sed -E 's/^s "(.*)"$/\1/'; }
+
+case ${1:-list} in
+  get) active ;;
+  set) busctl set-property "${bus[@]}" ActiveProfile s "${2:?profile}" ;;
+  list)
+    current=$(active)
+    busctl --json=short get-property "${bus[@]}" Profiles | jq -r '.data | reverse[] | .Profile.data' |
+      while IFS= read -r profile; do
+        [[ $profile == "$current" ]] && mark="*" || mark=" "
+        printf '%s %s:\n' "$mark" "$profile"
+      done ;;
+  *) echo "powerprofilesctl: only get, set and list work here" >&2; exit 2 ;;
+esac

@@ -62,7 +62,7 @@ wait_for 300 vm true
 vm 'cloud-init status --wait >/dev/null 2>&1; true'
 
 # What another desktop shares with Omarchy in the home folder.
-home="(cd; ls -d */; cat .config/user-dirs.dirs .config/gtk-3.0/bookmarks .bashrc .bash_profile; ls -d .XCompose .claude .codex .agents; ls .local/share/keyrings
+home="(cd; ls -d */; cat .config/user-dirs.dirs .config/gtk-3.0/bookmarks; md5sum .bashrc .bash_profile; ls -d .XCompose .claude .codex .agents; ls .local/share/keyrings
   xdg-mime query default x-scheme-handler/https; gsettings get org.gnome.desktop.wm.preferences button-layout) 2>/dev/null"
 system="systemctl list-unit-files --state=enabled --no-legend | cut -d' ' -f1 | sort; systemctl get-default; sudo md5sum /etc/default/grub /etc/ssh/sshd_config; sudo find /boot -type f -not -path '*/grub2/grubenv' -printf '%p %s\n' | sort"
 vm 'sudo dnf install -y -q --setopt=install_weak_deps=False xdg-user-dirs xdg-utils glib2 gsettings-desktop-schemas >/dev/null 2>&1; xdg-user-dirs-update; mkdir -p ~/.local/share'
@@ -107,6 +107,14 @@ expect "Hyprland finds its dialogs" "hyprland-dialog, part of hyprland-guiutils*
 expect "no warning about start-hyprland" true "hyprctl getoption misc:disable_watchdog_warning -j | jq -r '.bool // (.int == 1)'"
 expect "no errors in Hyprland's configuration" "" "hyprctl configerrors | grep -v '^no errors' | grep ."
 expect "first login finished" "ok active" "for _ in {1..30}; do omarchy-done check first-run-user && break; sleep 1; done; omarchy-done check first-run-user && echo ok \$(systemctl --user is-active omarchy-sleep-lock)"
+sleep 5
+expect "the lock before sleep stays running" "active 0" "echo \$(systemctl --user is-active omarchy-sleep-lock) \$(systemctl --user show -P NRestarts omarchy-sleep-lock)"
+expect "the compose key option is known" "" "journalctl --user -b -t omarchy-session | grep 'Unrecognized RMLVO'"
+# Only a program in the session on the screen may change the profile, so Hyprland starts it.
+set_profile() { omarchy "hyprctl dispatch 'hl.dsp.exec_cmd(\"omarchy-powerprofiles-set $1\")' >/dev/null; sleep 3; powerprofilesctl get" 2>&1; }
+expect "power profiles are listed" 3 "omarchy-powerprofiles-list | wc -l"
+got="$(set_profile power-saver) $(set_profile balanced)"
+if [[ $got == "power-saver balanced" ]]; then say "ok: power profiles change"; else say "FAIL: power profiles change: got '$got'"; failed=1; fi
 expect "terminals accept the theme" "" "foot --check-config 2>&1; grep -q theme ~/.config/btop/themes/current.theme || echo btop"
 expect "a terminal opens" ok "omarchy-launch-terminal >/dev/null 2>&1 & for _ in {1..20}; do hyprctl clients -j | jq -e 'any(.[]; .class | test(\"foot|terminal\"; \"i\"))' >/dev/null && { echo ok; break; }; sleep 1; done"
 for app in folio omacalc omawrite; do
