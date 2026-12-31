@@ -6,6 +6,10 @@
 
 This is the real thing: Omarchy's own Hyprland, shell, menus, themes and apps, built as Fedora packages. The `omarchy` command uses `dnf`.
 
+![Omarchy on Fedora 45](docs/fedora/screenshots/desktop.jpg)
+
+![Omarchy menu, file manager, calculator and terminal on Fedora 45](docs/fedora/screenshots/menu.jpg)
+
 ## Install
 
 On Fedora 45 Workstation or another regular (not Atomic) edition, `x86_64`:
@@ -30,6 +34,7 @@ cd omarchy-fedora
 - Your login screen, GNOME, KDE, and an existing `~/.config/hypr/hyprland.conf`.
 - The bootloader, kernel, initramfs and disk encryption. Omarchy's commands for those do nothing here.
 - `sshd`, Tailscale, SELinux and the firewall.
+- The power profile: Omarchy picks its own, and the old one returns when you log out.
 - Your browser choice, keyring, `~/Desktop` and other home folders.
 
 What it adds: its packages, `/usr/share/omarchy`, the session, fonts, two small files in `/etc` (`pam.d/omarchy-lock-password` for its lock screen and `fonts/conf.d/50-omarchy.conf`), and its settings in your home folder.
