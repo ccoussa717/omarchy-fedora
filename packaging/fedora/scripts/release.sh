@@ -45,7 +45,7 @@ case "${1:-}" in
     if grep -q "^## $(<VERSION) (unreleased)" CHANGELOG.md; then echo "Date the changelog entry first" >&2; exit 1; fi
     git tag "$tag"
     git push origin "refs/tags/$tag"
-    gh release create "$tag" --repo "$REPO" --draft --verify-tag --title "$(<VERSION) (Omarchy $(sed s/^v// packaging/fedora/UPSTREAM))" --notes-file "$notes" "$dist/$asset" "$dist/SHA256SUMS.txt"
+    gh release create "$tag" --repo "$REPO" --draft --verify-tag --title "$(<VERSION) Beta (Omarchy $(sed s/^v// packaging/fedora/UPSTREAM))" --notes-file "$notes" "$dist/$asset" "$dist/SHA256SUMS.txt"
     gh release edit "$tag" --repo "$REPO" --draft=false --latest
     git push origin HEAD:fedora
     echo "Published https://github.com/$REPO/releases/tag/$tag"

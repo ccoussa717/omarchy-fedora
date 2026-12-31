@@ -1,6 +1,6 @@
 # Omarchy for Fedora 45
 
-**Version 0.1.0**, based on Omarchy 4.6.3 · [Changelog](CHANGELOG.md)
+**Version 0.1.0 Beta**, based on Omarchy 4.6.3 · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ccoussa717/omarchy-fedora/releases)
 
 [Omarchy](https://omarchy.org) as one more desktop on the Fedora you already use. It appears in the session menu of your login screen, next to GNOME or KDE, and leaves both as they were.
 
@@ -28,6 +28,12 @@ cd omarchy-fedora
 ./packaging/fedora/scripts/build-all.sh
 ./install/fedora/install.sh
 ```
+
+## Beta: what has been tested
+
+In clean Fedora 45 virtual machines: installing, logging in from GNOME's login screen and back, the menu, several apps, themes, the lock screen, updating, uninstalling, and 17 community plugins.
+
+Not yet: real computers and their graphics cards (NVIDIA included), KDE, and suspend. If you try it, please [say how it went](https://github.com/ccoussa717/omarchy-fedora/issues).
 
 ## What it leaves alone
 
