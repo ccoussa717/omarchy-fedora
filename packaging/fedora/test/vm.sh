@@ -3,6 +3,7 @@
 #
 #   vm.sh fresh      One-line install on a clean Fedora, then the checks
 #   vm.sh update     The same, then `omarchy update` to a mock next release
+#   vm.sh gnome      Beside GNOME: log in to Omarchy, then GNOME, from GDM
 #
 # On a machine that has to stay cool or responsive, cap it:
 #   systemd-run --user -p CPUQuota=85% -p WorkingDirectory=$PWD packaging/fedora/test/vm.sh fresh
@@ -15,11 +16,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SEED="${OF_VM_SEED:-$HOME/vms/omarchy-fedora-ci}"
 WORK="${OF_VM_WORK:-$HOME/vms/omarchy-fedora-ci}"
-mode="${1:?fresh or update}"
+mode="${1:?fresh, update or gnome}"
 case $mode in
   fresh) port=2261 ;;
   update) port=2262 ;;
-  *) sed -n '2,15p' "$0"; exit 1 ;;
+  gnome) port=2263 ;;
+  *) sed -n '2,16p' "$0"; exit 1 ;;
 esac
 base=$(ls "$SEED"/Fedora-Cloud-Base-Generic-45-*.qcow2)
 run="$WORK/$mode"
@@ -68,6 +70,10 @@ system="systemctl list-unit-files --state=enabled --no-legend | cut -d' ' -f1 | 
 vm 'sudo dnf install -y -q --setopt=install_weak_deps=False xdg-user-dirs xdg-utils glib2 gsettings-desktop-schemas >/dev/null 2>&1; xdg-user-dirs-update; mkdir -p ~/.local/share'
 omarchy "$home" >"$run/home-before" || true
 grep -q "^Desktop/" "$run/home-before" || { say "FAIL: no home folder to compare with"; exit 1; }
+if [[ $mode == gnome ]]; then
+  say "installing GNOME"
+  vm 'sudo dnf install -y -q --setopt=install_weak_deps=False gdm gnome-shell gnome-session-wayland-session gnome-control-center ptyxis >/dev/null 2>&1; sudo systemctl enable gdm; sudo systemctl set-default graphical.target; echo omarchy:omarchy | sudo chpasswd' >/dev/null 2>&1
+fi
 vm "$system" >"$run/system-before"
 
 say "installing $version with the one-line installer"
@@ -85,6 +91,28 @@ vm "$system" >"$run/system-after"
 if grep -vxFf "$run/system-after" "$run/system-before"; then say "FAIL: boot files, sshd or enabled services changed (above)"; failed=1; else say "ok: boot files, sshd and enabled services kept"; fi
 say "newly enabled: $(grep -vxFf "$run/system-before" "$run/system-after" | tr '\n' ' ')"
 expect "home folder left alone" "$(grep -v '^Downloads/$' "$run/home-before")" "$home | grep -v '^Downloads/\$'"
+
+if [[ $mode == gnome ]]; then
+  shot() { echo "screendump $run/$1.ppm" | socat - UNIX-CONNECT:"$run/monitor" >/dev/null; sleep 1; }
+  # log_in SESSION PROCESS: GDM remembers the last session chosen; choose it there, then log in by hand.
+  log_in() {
+    vm "sudo mkdir -p /var/lib/AccountsService/users; printf '[User]\nSession=$1\nSystemAccount=false\n' | sudo tee /var/lib/AccountsService/users/omarchy >/dev/null; sudo systemctl restart accounts-daemon; sudo systemctl restart gdm"
+    sleep 25; shot "gdm-$1"
+    echo "sendkey ret" | socat - UNIX-CONNECT:"$run/monitor" >/dev/null; sleep 4
+    type_password omarchy
+    wait_for 60 vm "pgrep -u omarchy -x $2"
+  }
+  if log_in omarchy Hyprland && wait_for 60 omarchy 'omarchy-plugin-list --json | jq -e length'; then say "ok: GDM starts Omarchy"; else say "FAIL: GDM does not start Omarchy"; failed=1; fi
+  sleep 8; shot omarchy
+  omarchy omarchy-system logout || true
+  if wait_for 30 vm "! pgrep -u omarchy -x Hyprland" && wait_for 30 vm "pgrep -f gdm-session-worker"; then say "ok: Log Out returns to GDM"; else say "FAIL: Log Out does not return to GDM"; failed=1; fi
+  expect "nothing of Omarchy's stays in the user's environment" "" "systemctl --user show-environment | grep -E 'OMARCHY|HYPRLAND|qtengine|XKB_CONFIG'"
+  if log_in gnome gnome-shell; then say "ok: GNOME still starts"; else say "FAIL: GNOME does not start"; failed=1; fi
+  sleep 8; shot gnome
+  expect "GNOME runs without Omarchy's settings" "" "tr '\\0' '\\n' </proc/\$(pgrep -u omarchy -x gnome-shell | head -1)/environ | grep -E 'OMARCHY|HYPRLAND|qtengine|XKB_CONFIG'"
+  if (( failed )); then say "FAILED"; else say "PASSED"; fi
+  exit $failed
+fi
 
 say "logging in to the desktop"
 vm 'sudo mkdir -p /etc/systemd/system/getty@tty1.service.d
@@ -159,7 +187,7 @@ if [[ $mode == update ]]; then
   expect "the theme survives an update" gruvbox "$theme"
   expect "old releases cleaned up" "v$next" "ls ~/.cache/omarchy-fedora"
   if grep -q "Downloading the packages" "$run/update.log"; then say "FAIL: downloaded packages that were already installed"; failed=1; else say "ok: unchanged packages not downloaded again"; fi
-  expect "still our own Hyprland and Quickshell" "1 1" "rpm -q --qf '%{EPOCH} ' hyprland quickshell"
+  expect "still our own Hyprland and Quickshell" "1 1" "echo \$(rpm -q --qf '%{EPOCH} ' hyprland quickshell)"
 fi
 
 if [[ -n ${PLUGIN_URLS:-} ]]; then
