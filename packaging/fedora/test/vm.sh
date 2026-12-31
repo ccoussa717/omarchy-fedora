@@ -139,7 +139,7 @@ sleep 5
 expect "the lock before sleep stays running" "active 0" "echo \$(systemctl --user is-active omarchy-sleep-lock) \$(systemctl --user show -P NRestarts omarchy-sleep-lock)"
 expect "the compose key option is known" "" "journalctl --user -b -t omarchy-session | grep 'Unrecognized RMLVO'"
 # Only a program in the session on the screen may change the profile, so Hyprland starts it.
-set_profile() { omarchy "hyprctl dispatch 'hl.dsp.exec_cmd(\"omarchy-powerprofiles-set $1\")' >/dev/null; sleep 3; powerprofilesctl get" 2>&1; }
+set_profile() { omarchy "hyprctl dispatch 'hl.dsp.exec_cmd(\"omarchy-powerprofiles-set autodetect $1\")' >/dev/null; sleep 3; powerprofilesctl get" 2>&1; }
 expect "power profiles are listed" 3 "omarchy-powerprofiles-list | wc -l"
 got="$(set_profile power-saver) $(set_profile balanced)"
 if [[ $got == "power-saver balanced" ]]; then say "ok: power profiles change"; else say "FAIL: power profiles change: got '$got'"; failed=1; fi
@@ -150,6 +150,8 @@ for app in folio omacalc omawrite; do
 done
 omarchy "timeout 10 grim /tmp/desktop.png" || true
 vm 'cat /tmp/desktop.png' >"$run/desktop.png" || true
+omarchy "omarchy-menu >/dev/null 2>&1 & sleep 3; timeout 10 grim /tmp/menu.png; omarchy-menu >/dev/null 2>&1 &" || true
+vm 'cat /tmp/menu.png' >"$run/menu.png" || true
 omarchy "pkill -x folio; pkill -x omacalc; pkill -x omawrite; pkill -x foot" || true
 
 vm "echo omarchy:omarchy | sudo chpasswd"
