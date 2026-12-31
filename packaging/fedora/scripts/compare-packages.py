@@ -9,7 +9,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 # Later databases win: Omarchy's own repository overrides Arch's.
 DATABASES = ["https://stable-mirror.omarchy.org/extra/os/x86_64/extra.db",
              "https://pkgs.omarchy.org/stable/x86_64/omarchy.db"]
-ARCH_NAME = {"disktree": "disktree-bin"}
+ARCH_NAME = {"disktree": "disktree-bin", "omarchy-folio": "folio", "omarchy-nerd-font": "ttf-jetbrains-mono-nerd-basic"}
 # These link to each other, so a new version of one means rebuilding all.
 STACK = {"aquamarine", "hyprcursor", "hyprgraphics", "hyprland", "hyprland-guiutils", "hyprlang", "hyprpicker", "hyprsunset", "hyprtoolkit",
          "hyprutils", "hyprwayland-scanner", "hyprwire", "omarchy-hyprland-titlebars", "xdg-desktop-portal-hyprland"}
@@ -28,7 +28,7 @@ def stable_versions():
 
 
 def newer(a, b):
-    return subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
+    return a != b and subprocess.run(["sort", "-V"], input=f"{a}\n{b}\n", capture_output=True, text=True).stdout.split()[-1] == a
 
 
 table = HERE / "packages.tsv"
@@ -46,15 +46,14 @@ for row in rows:
     if newer(version, row[1]):
         print(f"BEHIND   {row[0]}: {row[1]} -> {version}")
         changed.add(row[0])
-        row[1], row[2] = version, "1ubuntu1~omarchy1"
+        row[1], row[2] = version, "1"
 if "quickshell" in changed:
     print("NOTE     quickshell: set its source commit in packages.tsv from _commit in the omarchy-pkgs PKGBUILD")
 if changed & STACK:
     print("NOTE     Hyprland stack changed: refresh patches/ from omarchy-pkgs, then everything in it is rebuilt")
     for row in rows:
         if row[0] in STACK - changed:
-            base, _, count = row[2].rpartition("~omarchy")
-            row[2] = f"{base}~omarchy{int(count) + 1}"
-print(f"{len(changed)} of {len(rows) - 1} packages behind Omarchy stable")
+            row[2] = str(int(row[2]) + 1)
+print(f"{len(changed)} of {sum(not row[0].startswith("#") for row in rows)} packages behind Omarchy stable")
 if "--write" in sys.argv:
     table.write_text("\n".join("\t".join(row) for row in rows) + "\n")

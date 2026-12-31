@@ -20,7 +20,7 @@ RUN dnf -y --setopt=install_weak_deps=False install \
     cli11-devel pipewire-devel pam-devel polkit-devel jemalloc-devel dbus-devel pulseaudio-libs-devel \
     source-highlight-devel boost-devel mpv-devel libepoxy-devel ffmpeg-free-devel tesseract-devel libdeflate-devel \
     layer-shell-qt-devel extra-cmake-modules kf6-kcolorscheme-devel kf6-kconfig-devel kf6-kiconthemes-devel \
-    fontconfig-devel scdoc \
+    fontconfig-devel scdoc python3-dbus python3-pyxdg \
   && dnf clean all
 
 WORKDIR /work
